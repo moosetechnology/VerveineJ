@@ -2263,7 +2263,7 @@ public class EntityDictionary {
 	}
 
 	/** testing that a method binding is for a constructor
-	 * There is a special case for "diamond constructors" (eg: <code>new HashSet<>()</code>)
+	 * There is a special case for "diamond constructors" (eg: {@code new HashSet<>()})
 	 */
 	protected boolean isConstructorBinding(IMethodBinding bnd) {
 		if (bnd.isConstructor()) {
@@ -3127,7 +3127,7 @@ public class EntityDictionary {
 	}
 
 	/***
-	 * We treat array types as parametrized types Array<T>.
+	 * We treat array types as parametrized types {@code Array<T>}.
 	 * This keeps the meta-model simple: a single way to model different concepts.
 	 * @return
 	 */
