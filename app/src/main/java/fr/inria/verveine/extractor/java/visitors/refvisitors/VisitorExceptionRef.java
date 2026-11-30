@@ -134,7 +134,7 @@ public class VisitorExceptionRef extends GetVisitedEntityAbstractVisitor {
  	 * We set the type of the catchClause variable here because it would be more difficult in VisitorTypeRefRef
  	 * <p>
  	 * TODO handle UnionType such as in <code>catch (SAXException|IOException e)</code>
- 	 * see {@linkplain https://github.com/moosetechnology/VerveineJ/issues/185 }
+ 	 * see <a href="https://github.com/moosetechnology/VerveineJ/issues/185">issue 185</a>
      */
     @Override
     public boolean visit(CatchClause node) {

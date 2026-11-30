@@ -163,8 +163,8 @@ public class VerveineJOptions {
 	
 	/**
 	 * Path to system library for JDT to use 
-	 * (for Java version <= 8 <=> path to rt.jar)
-	 * (for Java version > 8 <=> path to jrt-fs.jar? have not try so to verify in practice)
+	 * (for Java version {@code <= 8}: path to rt.jar)
+	 * (for Java version {@code > 8}: path to jrt-fs.jar? have not try so to verify in practice)
 	 */
 	protected String pathToSystemLibrary;
 	
