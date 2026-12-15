@@ -255,7 +255,6 @@ public class VisitorComments extends GetVisitedEntityAbstractVisitor {
 
 	@Override
 	public boolean visit(Initializer node) {
-		visitInitializer(node);
 		classMemberDeclarations = false;
 		return super.visit(node);
 	}
