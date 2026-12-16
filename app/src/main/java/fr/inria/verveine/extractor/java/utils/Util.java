@@ -114,5 +114,17 @@ public class Util {
 	public static void traceUnknownElementError(UnknownElementError err) {
 		err.printStackTrace(); // repo.all(org.moosetechnology.model.famix.famixjavaentities.Method.class).size()
 	}
+	
+	public static boolean isAnonymousClass(org.moosetechnology.model.famix.famixjavaentities.Class cls) {
+		if (cls.getTypeContainer() != null
+				&& cls.getTypeContainer() instanceof org.moosetechnology.model.famix.famixjavaentities.Method) {
+			return true;
+		}
+		if ((cls.getName().matches("\\d+")) || cls.getName().startsWith(EntityDictionary.ANONYMOUS_NAME_PREFIX)) {
+			return true;
+		}
+		return false;
+	}
+	
 }
 
