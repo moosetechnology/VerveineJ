@@ -8,6 +8,7 @@ import fr.inria.verveine.extractor.java.utils.Util;
 import org.eclipse.jdt.core.dom.*;
 import org.eclipse.jdt.core.dom.Initializer;
 import org.moosetechnology.model.famix.famixjavaentities.*;
+import org.moosetechnology.model.famix.famixjavaentities.Class;
 import org.moosetechnology.model.famix.famixjavaentities.Exception;
 import org.moosetechnology.model.famix.famixjavaentities.Package;
 import org.moosetechnology.model.famix.famixjavaentities.Type;
@@ -198,7 +199,8 @@ public abstract class GetVisitedEntityAbstractVisitor extends ASTVisitor {
 	}
 
 	protected void endVisitAnonymousClassDeclaration(AnonymousClassDeclaration node) {
-		if (context.top() instanceof org.moosetechnology.model.famix.famixjavaentities.Class) {
+		if (context.top() instanceof org.moosetechnology.model.famix.famixjavaentities.Class 
+				&& Util.isAnonymousClass((org.moosetechnology.model.famix.famixjavaentities.Class) context.top())) {
 			context.pop();
 		}
 		if (!anonymousSuperTypeName.empty()) {

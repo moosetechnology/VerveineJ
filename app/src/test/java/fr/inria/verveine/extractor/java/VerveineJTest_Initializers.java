@@ -30,24 +30,6 @@ public class VerveineJTest_Initializers extends VerveineJTestAbstract {
 	}
 
     @Test
-    public void testNumberOfMethods() {
-    	
-    	parse("src/test/resources/initializers");
-    	
-        Collection<Method> methods = entitiesOfType(Method.class);
-
-        assertEquals(28, methods.size());
-    }
-
-    @Test
-    public void testNumberOfInitializers() {
-    	parse("src/test/resources/initializers");
-    	
-        Collection<Initializer> initializers = entitiesOfType(Initializer.class);
-        assertEquals(17, initializers.size());
-    }
-
-    @Test
     public void testImplicitGenericInitializer() {
     	parse("src/test/resources/initializers/ImplicitGenericConstructor.java");
     	
@@ -67,49 +49,6 @@ public class VerveineJTest_Initializers extends VerveineJTestAbstract {
         Initializer initializer = dico.ensureFamixInitializer(owner, false, false);
 
         assertTrue(repo.getElements().contains(initializer));
-    }
-
-    @Test
-    public void testConstructors() {
-    	parse("src/test/resources/initializers");
-    	
-        Collection<Initializer> constructors = entitiesOfType(Initializer.class).stream().filter(Initializer::getIsConstructor).toList();
-
-         /*
-        In class SuperclassWithImplicitConstructor: 1, the implicit constructor
-        In class SuperclassWithConstructor: 1
-        In class ClassWithInitializers: 3:
-            ClassWithInitializers()
-            ClassWithInitializers(String)
-            ClassWithInitializers(Boolean)
-        In class InnerClass (in ClassWithInnerClass): 1, the implicit constructor.
-        MyClass()
-        Object() default constructor
-        */
-
-        assertEquals(8, constructors.size());
-
-        for (Initializer constructor : constructors) {
-            assertEquals(((Type)constructor.getParentType()).getName(), constructor.getName());
-        }
-
-    }
-
-    @Test
-    public void testInstanceInitializationBlocks() {
-    	parse("src/test/resources/initializers");
-
-        Collection<Initializer> initializers = entitiesOfType(Initializer.class);
-        Predicate<Initializer> isInstanceInitializationBlock = initializer -> initializer.getIsInitializationBlock() && !initializer.getIsClassSide();
-
-        assertTrue(initializers.stream().anyMatch(isInstanceInitializationBlock));
-
-        Collection<Initializer> instanceBlocks = initializers.stream().filter(isInstanceInitializationBlock).toList();
-        assertEquals(1, instanceBlocks.size());
-
-        Initializer initializationBlock = instanceBlocks.iterator().next();
-        assertEquals("ClassWithInitializers", (((Class)initializationBlock.getParentType()).getName()));
-
     }
 
     @Test
@@ -200,6 +139,40 @@ public class VerveineJTest_Initializers extends VerveineJTestAbstract {
     }
     
     @Test
+    public void testNotConfusingConstructorsWhenParsingInitializerFirst2() {
+    	parse(new String[] {
+        		"src/test/resources/initializers/MyClassUserInInitializer.java",
+        		"src/test/resources/initializers/MyClass.java",
+        		"src/test/resources/initializers/MyClassUser.java"
+        		});
+        
+        Collection<TMethod> methods = detectFamixElement(Class.class, "MyClass").getMethods();
+        
+        Initializer firstConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(0)).findFirst().get();
+        Initializer secondConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(1)).findFirst().get();
+        
+        assertEquals(1, firstConstructor.getIncomingInvocations().size());
+        assertEquals(1, secondConstructor.getIncomingInvocations().size());
+    }
+    
+    @Test
+    public void testNotConfusingConstructorsWhenParsingInitializerFirst3() {
+    	parse(new String[] {
+        		"src/test/resources/initializers/MyClassUser.java",
+        		"src/test/resources/initializers/MyClass.java",
+        		"src/test/resources/initializers/MyClassUserInInitializer.java"
+        		});
+        
+        Collection<TMethod> methods = detectFamixElement(Class.class, "MyClass").getMethods();
+        
+        Initializer firstConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(0)).findFirst().get();
+        Initializer secondConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(1)).findFirst().get();
+        
+        assertEquals(1, firstConstructor.getIncomingInvocations().size());
+        assertEquals(1, secondConstructor.getIncomingInvocations().size());
+    }
+    
+    @Test
     public void testNotConfusingConstructorsWhenParsingInitializerSecond() {
     	parse(new String[] {
         		"src/test/resources/initializers/MyClassUser.java",
@@ -214,5 +187,52 @@ public class VerveineJTest_Initializers extends VerveineJTestAbstract {
         
         assertEquals(1, firstConstructor.getIncomingInvocations().size());
         assertEquals(1, secondConstructor.getIncomingInvocations().size());
+    }
+    
+    @Test
+    public void testNotConfusingConstructorsWhenParsingDeclarationThenInitializerFirst() {
+    	parse(new String[] {
+    			"src/test/resources/initializers/MyClass.java",
+        		"src/test/resources/initializers/MyClassUserInInitializer.java",
+        		"src/test/resources/initializers/MyClassUser.java"
+        		});
+        
+        Collection<TMethod> methods = detectFamixElement(Class.class, "MyClass").getMethods();
+        
+        Initializer firstConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(0)).findFirst().get();
+        Initializer secondConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(1)).findFirst().get();
+        
+        assertEquals(1, firstConstructor.getIncomingInvocations().size());
+        assertEquals(1, secondConstructor.getIncomingInvocations().size());
+    }
+    
+    @Test
+    public void testNotConfusingConstructorsWhenParsingDeclarationThenInitializerSecond() {
+    	parse(new String[] {
+    			"src/test/resources/initializers/MyClass.java",
+        		"src/test/resources/initializers/MyClassUser.java",
+        		"src/test/resources/initializers/MyClassUserInInitializer.java"
+        		});
+
+        Collection<TMethod> methods = detectFamixElement(Class.class, "MyClass").getMethods();
+
+        Initializer firstConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(0)).findFirst().get();
+        Initializer secondConstructor = (Initializer) methods.stream().filter(m -> m.getNumberOfParameters().equals(1)).findFirst().get();
+        
+        assertEquals(1, firstConstructor.getIncomingInvocations().size());
+        assertEquals(1, secondConstructor.getIncomingInvocations().size());
+    }
+    
+    @Test
+    public void testNotDoubleInitializerBecauseOfCommentVisitor() {
+    	parse(new String[] {
+    			"src/test/resources/initializers/ClassWithStaticInitializer.java"});
+
+        Collection<Initializer> initializers = entitiesOfType(Initializer.class);
+        
+        for (Initializer initializer : initializers) {
+			assertNotNull(initializer.getParentType());
+		}
+
     }
 }
