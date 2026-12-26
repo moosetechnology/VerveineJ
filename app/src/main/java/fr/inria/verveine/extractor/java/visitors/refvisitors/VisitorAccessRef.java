@@ -531,6 +531,9 @@ public class VisitorAccessRef extends GetVisitedEntityAbstractVisitor {
 	public boolean visit(SimpleName node) {
         //System.err.println("visit(SimpleName)");
         IBinding bnd = node.resolveBinding();
+        if (bnd == null) {
+            bnd = resolveEnhancedForVariable(node);
+        }
         if ( (bnd != null) && (bnd.getKind() == IBinding.VARIABLE) && (context.topMethod() != null) ) {
             // could be a variable, a field, an enumValue, ...
             TMethod accessor = this.context.topMethod();

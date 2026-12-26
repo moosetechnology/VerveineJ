@@ -609,6 +609,9 @@ public class VisitorInvocRef extends GetVisitedEntityAbstractVisitor {
 		if (NodeTypeChecker.isName(expr)) {
 			// can be a class or a variable name
 			IBinding bnd = ((Name) expr).resolveBinding();
+			if ((bnd == null) && (expr instanceof SimpleName)) {
+				bnd = resolveEnhancedForVariable((SimpleName) expr);
+			}
 			if (bnd == null) {
 				return null;
 			}

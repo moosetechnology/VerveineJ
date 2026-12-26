@@ -361,4 +361,30 @@ public abstract class GetVisitedEntityAbstractVisitor extends ASTVisitor {
 		return anonymousSuperTypeName.empty() ? null : anonymousSuperTypeName.peek();
 	}
 
+	/**
+	 * Recovers the binding of an enhanced-for loop variable used in the loop body when JDT
+	 * fails to resolve the name. With bindings recovery enabled, JDT may leave such names
+	 * unresolved when the iterable is a wildcard parameterized type whose bound is a missing
+	 * type (for example a field declared as {@code List<? extends MissingType>}). The loop
+	 * variable declaration itself still has a valid binding, so reuse it when the name matches
+	 * an enclosing enhanced-for variable whose body contains the name.
+	 */
+	protected IVariableBinding resolveEnhancedForVariable(SimpleName name) {
+		ASTNode child = name;
+		ASTNode parent = name.getParent();
+		while (parent != null) {
+			if (parent instanceof EnhancedForStatement) {
+				EnhancedForStatement loop = (EnhancedForStatement) parent;
+				SingleVariableDeclaration parameter = loop.getParameter();
+				if ((child == loop.getBody())
+						&& parameter.getName().getIdentifier().equals(name.getIdentifier())) {
+					return parameter.resolveBinding();
+				}
+			}
+			child = parent;
+			parent = parent.getParent();
+		}
+		return null;
+	}
+
 }
